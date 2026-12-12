@@ -7,11 +7,21 @@ const { hashearPassword } = require('./auth');
  * @param {{ all: Function, get: Function, run: Function }} db
  */
 async function sembrarDatos(db) {
-  const cantServicios = await db.get('SELECT COUNT(*) AS n FROM servicio');
+    const cantServicios = await db.get('SELECT COUNT(*) AS n FROM servicio');
   if (Number(cantServicios.n) === 0) {
-    await db.run('INSERT INTO servicio (nombre, duracion_min, precio) VALUES (?, ?, ?)', ['Corte clásico', 30, 15]);
-    await db.run('INSERT INTO servicio (nombre, duracion_min, precio) VALUES (?, ?, ?)', ['Barba', 30, 10]);
-    await db.run('INSERT INTO servicio (nombre, duracion_min, precio) VALUES (?, ?, ?)', ['Corte + barba', 60, 22]);
+    await db.run('INSERT INTO servicio (nombre, duracion_min, precio) VALUES (?, ?, ?)', ['Corte Clásico o Fade', 30, 15]);
+    await db.run('INSERT INTO servicio (nombre, duracion_min, precio) VALUES (?, ?, ?)', ['Ritual de Barba Real', 30, 10]);
+    await db.run('INSERT INTO servicio (nombre, duracion_min, precio) VALUES (?, ?, ?)', ['Experiencia El Caballero', 60, 22]);
+    await db.run('INSERT INTO servicio (nombre, duracion_min, precio) VALUES (?, ?, ?)', ['Afeitado Tradicional', 30, 16]);
+  } else {
+    // Si ya tenías los nombres antiguos en MySQL, los actualiza al iniciar la app
+    await db.run("UPDATE servicio SET nombre = 'Corte Clásico o Fade', duracion_min = 30, precio = 15 WHERE nombre = 'Corte clásico'");
+    await db.run("UPDATE servicio SET nombre = 'Ritual de Barba Real', duracion_min = 30, precio = 10 WHERE nombre = 'Barba'");
+    await db.run("UPDATE servicio SET nombre = 'Experiencia El Caballero', duracion_min = 60, precio = 22 WHERE nombre = 'Corte + barba'");
+    const existeAfeitado = await db.get("SELECT 1 FROM servicio WHERE nombre = 'Afeitado Tradicional'");
+    if (!existeAfeitado) {
+      await db.run('INSERT INTO servicio (nombre, duracion_min, precio) VALUES (?, ?, ?)', ['Afeitado Tradicional', 30, 16]);
+    }
   }
 
   const cantBarberos = await db.get('SELECT COUNT(*) AS n FROM barbero');

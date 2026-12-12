@@ -57,9 +57,10 @@ CREATE TABLE IF NOT EXISTS `turno` (
 -- Datos iniciales de ejemplo (solo si las tablas están vacías)
 INSERT INTO `servicio` (`nombre`, `duracion_min`, `precio`)
 SELECT * FROM (
-  SELECT 'Corte clásico' AS nombre, 30 AS duracion_min, 15.00 AS precio
-  UNION ALL SELECT 'Barba', 30, 10.00
-  UNION ALL SELECT 'Corte + barba', 60, 22.00
+  SELECT 'Corte Clásico o Fade' AS nombre, 30 AS duracion_min, 15.00 AS precio
+  UNION ALL SELECT 'Ritual de Barba Real', 30, 10.00
+  UNION ALL SELECT 'Experiencia El Caballero', 60, 22.00
+  UNION ALL SELECT 'Afeitado Tradicional', 30, 16.00
 ) AS tmp
 WHERE NOT EXISTS (SELECT 1 FROM `servicio`);
 

@@ -1,410 +1,1389 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="scroll-smooth">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Barbería – Gestión de turnos</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --ink: #1b2a41; --muted: #5b6678; --paper: #f4f6f9; --card: #ffffff;
-    --line: #d6dce5; --red: #c0262d; --blue: #2b5ba8; --ok: #1f7a4d;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --ink: #e8edf5; --muted: #9aa6b8; --paper: #101722; --card: #172131; --line: #2b384c; --red: #e0575d; --blue: #6d9be0; --ok: #4fc08a; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: Archivo, system-ui, sans-serif; background: var(--paper); color: var(--ink); line-height: 1.45; }
-  .pole { height: 8px; background: repeating-linear-gradient(-45deg, var(--red) 0 10px, #fff 10px 20px, var(--blue) 20px 30px, #fff 30px 40px); }
-  header { padding: 18px 16px 6px; max-width: 980px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  header h1 { margin: 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.01em; }
-  header p { margin: 2px 0 0; color: var(--muted); font-size: .95rem; }
-  .sesion-bar { display: flex; align-items: center; gap: 10px; font-size: .9rem; }
-  .badge { padding: 2px 8px; border-radius: 999px; font-size: .78rem; font-weight: 700; border: 1px solid var(--line); text-transform: uppercase; }
-  .badge.admin { border-color: var(--blue); color: var(--blue); }
-  nav { max-width: 980px; margin: 10px auto 0; padding: 0 16px; display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); }
-  nav button { background: none; border: 0; padding: 10px 14px; font: inherit; font-weight: 500; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
-  nav button[aria-selected="true"] { color: var(--ink); font-weight: 700; border-image: repeating-linear-gradient(-45deg, var(--red) 0 6px, var(--blue) 6px 12px) 1; }
-  main { max-width: 980px; margin: 0 auto; padding: 16px; }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-  .auth-wrap { max-width: 440px; margin: 24px auto; }
-  .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
-  .auth-tabs button { flex: 1; }
-  .auth-form { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
-  .nota-demo { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: .85rem; color: var(--muted); }
-  .nota-demo code { font-family: monospace; background: var(--paper); padding: 1px 5px; border-radius: 4px; }
-  h2 { margin: 0 0 12px; font-size: 1.1rem; }
-  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: end; }
-  label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--muted); font-weight: 500; }
-  input, select { font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); min-width: 0; }
-  :focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
-  button.btn { font: inherit; font-weight: 700; padding: 9px 14px; border-radius: 6px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; }
-  button.sec { background: transparent; color: var(--ink); border-color: var(--line); font-weight: 500; }
-  button.danger { color: var(--red); border-color: var(--red); background: transparent; }
-  .acciones { display: flex; gap: 8px; flex-wrap: wrap; grid-column: 1 / -1; }
-  .tabla { overflow-x: auto; margin-top: 4px; }
-  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  th { color: var(--muted); font-weight: 500; font-size: .85rem; }
-  td button { padding: 4px 10px; font-size: .85rem; margin-right: 6px; }
-  .vacio { color: var(--muted); padding: 14px 4px; }
-  .chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .9rem; }
-  .chip { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 4px 12px; font: inherit; cursor: pointer; }
-  .chip.rec { border-color: var(--blue); font-weight: 700; }
-  .estado-confirmado { color: var(--ok); font-weight: 700; } .estado-cancelado { color: var(--red); }
-  #aviso { position: sticky; top: 0; z-index: 5; max-width: 980px; margin: 0 auto; padding: 0 16px; }
-  #aviso div { margin-top: 10px; padding: 10px 14px; border-radius: 8px; border: 1px solid; background: var(--card); font-weight: 500; }
-  #aviso .error { border-color: var(--red); color: var(--red); } #aviso .ok { border-color: var(--ok); color: var(--ok); }
-  #chat { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; margin-bottom: 12px; }
-  .msg { padding: 8px 12px; border-radius: 10px; max-width: 85%; border: 1px solid var(--line); }
-  .msg.yo { align-self: flex-end; background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .msg small { display: block; color: var(--muted); font-size: .75rem; margin-top: 2px; }
-  .msg.yo small { color: inherit; opacity: .7; }
-  #chatForm { grid-template-columns: 1fr auto; }
-  @media (prefers-reduced-motion: no-preference) { nav button { transition: color .15s; } }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barbería El Caballero | El Arte del Corte Clásico</title>
+
+  <!-- Google Fonts: Cinzel, Playfair Display y Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            carbon: '#111111',
+            charcoal: '#1C1C1C',
+            gold: {
+              DEFAULT: '#C99E48',
+              light: '#DFBC74',
+              dark: '#A0792C'
+            },
+            ivory: '#F4EFE6'
+          },
+          fontFamily: {
+            cinzel: ['Cinzel', 'serif'],
+            playfair: ['Playfair Display', 'serif'],
+            montserrat: ['Montserrat', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Estilos aislados del panel de gestión y login con la paleta El Caballero */
+    #app-view {
+      --carbon: #111111;
+      --charcoal: #1C1C1C;
+      --gold: #C99E48;
+      --gold-light: #DFBC74;
+      --gold-dark: #A0792C;
+      --ivory: #F4EFE6;
+      --muted: rgba(244, 239, 230, 0.68);
+      --line: rgba(201, 158, 72, 0.25);
+      --ok: #34D399;
+      --red: #F87171;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1f1b14 0%, #111111 55%);
+      color: var(--ivory);
+      font-family: 'Montserrat', system-ui, sans-serif;
+      color-scheme: dark;
+    }
+    #app-view .gold-bar {
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--gold-light), var(--gold), transparent);
+    }
+    #app-view .app-header {
+      padding: 18px 16px 12px;
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+    }
+    #app-view .brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+    }
+    #app-view .brand-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.12em;
+      color: var(--ivory);
+      line-height: 1.1;
+    }
+    #app-view .brand-sub {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+    #app-view .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    #app-view .sesion-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .88rem;
+      flex-wrap: wrap;
+    }
+    #app-view .badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      color: var(--ivory);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    #app-view .badge.admin {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(201, 158, 72, 0.12);
+    }
+    #app-view nav.app-tabs {
+      max-width: 1040px;
+      margin: 8px auto 0;
+      padding: 0 16px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--line);
+    }
+    #app-view nav.app-tabs button {
+      background: none;
+      border: 0;
+      padding: 12px 16px;
+      font: inherit;
+      font-size: .85rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color .15s, border-color .15s;
+    }
+    #app-view nav.app-tabs button:hover {
+      color: var(--ivory);
+    }
+    #app-view nav.app-tabs button[aria-selected="true"] {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+    #app-view main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+    #app-view section {
+      background: var(--charcoal);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    #app-view .auth-wrap {
+      max-width: 440px;
+      margin: 28px auto;
+    }
+    #app-view .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+    }
+    #app-view .auth-tabs button { flex: 1; }
+    #app-view .auth-form {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+    }
+    #app-view .auth-wrap h2 {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    #app-view h2 {
+      margin: 0 0 14px;
+      font-family: 'Cinzel', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ivory);
+      letter-spacing: .04em;
+    }
+    #app-view form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+    #app-view label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: .78rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    #app-view input,
+    #app-view select {
+      font: inherit;
+      font-size: .92rem;
+      text-transform: none;
+      letter-spacing: normal;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--carbon);
+      color: var(--ivory);
+      min-width: 0;
+      width: 100%;
+    }
+    #app-view input:focus,
+    #app-view select:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(201, 158, 72, 0.2);
+    }
+    #app-view button.btn {
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      background: var(--gold);
+      color: var(--carbon);
+      cursor: pointer;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    #app-view button.btn:hover {
+      background: var(--gold-light);
+      border-color: var(--gold-light);
+    }
+    #app-view button.sec {
+      background: transparent;
+      color: var(--ivory);
+      border-color: var(--line);
+      font-weight: 600;
+    }
+    #app-view button.sec:hover {
+      background: rgba(201, 158, 72, 0.12);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    #app-view button.danger {
+      color: var(--red);
+      border-color: rgba(248, 113, 113, 0.45);
+      background: transparent;
+    }
+    #app-view button.danger:hover {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: var(--red);
+    }
+    #app-view .acciones {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      grid-column: 1 / -1;
+    }
+    #app-view .tabla-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    #app-view .tabla-header h2 {
+      margin: 0;
+    }
+    #app-view .filtro-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+    #app-view .filtro-box select {
+      width: auto;
+      padding: 6px 10px;
+      font-size: .85rem;
+    }
+    #app-view .tabla { overflow-x: auto; margin-top: 4px; }
+    #app-view table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+    #app-view th,
+    #app-view td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(201, 158, 72, 0.14);
+      white-space: nowrap;
+    }
+    #app-view th {
+      color: var(--gold);
+      font-weight: 600;
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    #app-view td button { padding: 5px 10px; font-size: .75rem; margin-right: 6px; }
+    #app-view .vacio { color: var(--muted); padding: 14px 4px; font-size: .92rem; }
+    #app-view .chips {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: .88rem;
+    }
+    #app-view .chip {
+      border: 1px solid var(--line);
+      background: var(--carbon);
+      color: var(--ivory);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font: inherit;
+      font-size: .84rem;
+      cursor: pointer;
+    }
+    #app-view .chip:hover { border-color: var(--gold); color: var(--gold); }
+    #app-view .chip.rec {
+      border-color: var(--gold);
+      background: rgba(201, 158, 72, 0.16);
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+    #app-view .estado-confirmado { color: var(--ok); font-weight: 700; }
+    #app-view .estado-cancelado { color: var(--red); }
+    #app-view .estado-pendiente { color: var(--gold-light); font-weight: 600; }
+    #app-view #aviso {
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    #app-view #aviso div {
+      margin-top: 10px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid;
+      background: var(--charcoal);
+      font-weight: 500;
+      font-size: .9rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    }
+    #app-view #aviso .error { border-color: var(--red); color: var(--red); }
+    #app-view #aviso .ok { border-color: var(--ok); color: var(--ok); }
+    #app-view #chat {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+      padding-right: 4px;
+    }
+    #app-view .msg {
+      padding: 10px 14px;
+      border-radius: 12px;
+      max-width: 85%;
+      border: 1px solid var(--line);
+      background: var(--carbon);
+      font-size: .92rem;
+    }
+    #app-view .msg.yo {
+      align-self: flex-end;
+      background: var(--gold);
+      color: var(--carbon);
+      border-color: var(--gold);
+      font-weight: 500;
+    }
+    #app-view .msg small {
+      display: block;
+      color: var(--muted);
+      font-size: .74rem;
+      margin-top: 4px;
+    }
+    #app-view .msg.yo small { color: inherit; opacity: .75; }
+    #app-view #chatForm { grid-template-columns: 1fr auto; }
+  </style>
 </head>
-<body>
-<div class="pole" aria-hidden="true"></div>
-<header>
-  <div>
-    <h1>Barbería – gestión de turnos</h1>
-  </div>
-  <div id="sesionBar" class="sesion-bar"></div>
-</header>
-<nav role="tablist" id="tabs"></nav>
-<div id="aviso" role="status" aria-live="polite"></div>
-<main id="vista"></main>
+<body class="bg-carbon text-ivory font-montserrat antialiased selection:bg-gold selection:text-carbon overflow-x-hidden">
 
-<script>
-// ---------- Configuración de las pantallas ----------
-const ENT = {
-  turnos: {
-    titulo: 'Turnos', singular: 'turno',
-    cols: [['fecha', 'Fecha'], ['hora', 'Hora'], ['cliente', 'Cliente'], ['barbero', 'Barbero'], ['servicio', 'Servicio'], ['estado', 'Estado']],
-    campos: [
-      { k: 'id_usuario', l: 'Cliente', t: 'select', from: 'usuarios', texto: 'nombre', soloAdmin: true },
-      { k: 'id_barbero', l: 'Barbero', t: 'select', from: 'barberos', texto: 'nombre' },
-      { k: 'id_servicio', l: 'Servicio', t: 'select', from: 'servicios', texto: 'nombre' },
-      { k: 'fecha', l: 'Fecha', t: 'date' },
-      { k: 'hora', l: 'Hora (HH:MM)', t: 'time' },
-      { k: 'estado', l: 'Estado', t: 'select', opciones: ['pendiente', 'confirmado', 'cancelado'] },
-    ],
-  },
-  usuarios: {
-    titulo: 'Clientes', singular: 'cliente', soloAdmin: true,
-    cols: [['nombre', 'Nombre'], ['correo', 'Correo'], ['telefono', 'Teléfono'], ['rol', 'Rol']],
-    campos: [
-      { k: 'nombre', l: 'Nombre', t: 'text' },
-      { k: 'correo', l: 'Correo', t: 'email' },
-      { k: 'telefono', l: 'Teléfono (9 dígitos)', t: 'tel' },
-      { k: 'rol', l: 'Rol', t: 'select', opciones: ['cliente', 'admin'] },
-      { k: 'password', l: 'Contraseña', t: 'password', placeholderEdicion: 'Dejar vacío para mantener' },
-    ],
-  },
-  barberos: {
-    titulo: 'Barberos', singular: 'barbero', escrituraAdmin: true,
-    cols: [['nombre', 'Nombre'], ['especialidad', 'Especialidad']],
-    campos: [{ k: 'nombre', l: 'Nombre', t: 'text' }, { k: 'especialidad', l: 'Especialidad', t: 'text' }],
-  },
-  servicios: {
-    titulo: 'Servicios', singular: 'servicio', escrituraAdmin: true,
-    cols: [['nombre', 'Nombre'], ['duracion_min', 'Duración (min)'], ['precio', 'Precio (S/)']],
-    campos: [
-      { k: 'nombre', l: 'Nombre', t: 'text' },
-      { k: 'duracion_min', l: 'Duración (min)', t: 'number' },
-      { k: 'precio', l: 'Precio (S/)', t: 'number', step: '0.01' },
-    ],
-  },
-};
+  <!-- =====================================================================
+       VISTA 1: INICIO (LANDING PAGE BARBERÍA EL CABALLERO)
+       ===================================================================== -->
+  <div id="landing-view">
+    <!-- BARRA DE NAVEGACIÓN STICKY -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-carbon/90 backdrop-blur-md border-b border-gold/20 transition-all duration-300">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
 
-const $ = (s) => document.querySelector(s);
-const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const hoyISO = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+          <!-- Logo Compacto en Navbar -->
+          <a href="#inicio" class="flex items-center gap-3 group focus:outline-none">
+            <svg class="w-10 h-10 text-gold transition-transform duration-300 group-hover:scale-105" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="2" stroke-dasharray="4 2"/>
+              <circle cx="50" cy="50" r="41" stroke="currentColor" stroke-width="1"/>
+              <path d="M32 30L68 66M68 30L32 66" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="29" cy="69" r="6" stroke="currentColor" stroke-width="2.5"/>
+              <circle cx="71" cy="69" r="6" stroke="currentColor" stroke-width="2.5"/>
+              <rect x="46" y="22" width="8" height="56" rx="4" fill="#111111" stroke="currentColor" stroke-width="2"/>
+              <path d="M46 34L54 40M46 46L54 52M46 58L54 64" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <div class="flex flex-col">
+              <span class="font-cinzel font-bold text-base sm:text-lg tracking-widest text-ivory leading-none">EL CABALLERO</span>
+              <span class="text-[10px] tracking-[0.25em] text-gold uppercase mt-1">Barbería · Est. 2018</span>
+            </div>
+          </a>
 
-let usuarioActual = null;
-let modoAuth = 'login'; // 'login' | 'register'
-let actual = 'turnos';
-let editando = null;
-const cache = {};
+          <!-- Enlaces de Navegación Escritorio -->
+          <nav class="hidden md:flex items-center space-x-8">
+            <a href="#inicio" class="text-sm font-medium text-ivory/80 hover:text-gold transition-colors tracking-wider uppercase">Inicio</a>
+            <a href="#nosotros" class="text-sm font-medium text-ivory/80 hover:text-gold transition-colors tracking-wider uppercase">Nosotros</a>
+            <a href="#servicios" class="text-sm font-medium text-ivory/80 hover:text-gold transition-colors tracking-wider uppercase">Servicios</a>
+            <a href="#ubicacion" class="text-sm font-medium text-ivory/80 hover:text-gold transition-colors tracking-wider uppercase">Cómo Ubicarnos</a>
+          </nav>
 
-// ---------- Capa de acceso a la API REST ----------
-async function api(metodo, ruta, cuerpo) {
-  let r;
-  try {
-    r = await fetch('/api/' + ruta, {
-      method: metodo,
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
-    });
-  } catch {
-    throw new Error('No hay conexión con el servidor. Verifica que esté encendido.');
-  }
-  const data = await r.json().catch(() => ({}));
-  if (r.status === 401 && !ruta.startsWith('auth/')) {
-    usuarioActual = null;
-    mostrar();
-  }
-  if (!r.ok) throw new Error(data.error || 'Error inesperado (' + r.status + ')');
-  return data;
-}
+          <!-- Botón CTA Navbar y Menú Móvil -->
+          <div class="flex items-center gap-3">
+            <button onclick="irAGestion()" id="navCtaBtn" class="hidden sm:inline-flex items-center px-5 py-2.5 rounded-lg bg-gold hover:bg-gold-light text-carbon font-semibold text-xs tracking-widest uppercase transition-all shadow-lg shadow-gold/10 cursor-pointer">
+              Reservar Cita
+            </button>
 
-let temporizador;
-function avisar(texto, tipo = 'ok') {
-  $('#aviso').innerHTML = `<div class="${tipo}">${esc(texto)}</div>`;
-  clearTimeout(temporizador);
-  temporizador = setTimeout(() => ($('#aviso').innerHTML = ''), 5000);
-}
-
-// ---------- Pantalla de Login y Registro ----------
-function pintarAuth() {
-  $('#tabs').innerHTML = '';
-  $('#sesionBar').innerHTML = '';
-  const esLogin = modoAuth === 'login';
-  $('#vista').innerHTML = `
-    <section class="auth-wrap">
-      <div class="auth-tabs">
-        <button type="button" class="btn ${esLogin ? '' : 'sec'}" id="tabLogin">Iniciar sesión</button>
-        <button type="button" class="btn ${!esLogin ? '' : 'sec'}" id="tabRegistro">Crear cuenta</button>
+            <button id="mobile-menu-btn" aria-label="Abrir menú" class="md:hidden p-2.5 rounded-lg text-gold hover:bg-charcoal focus:outline-none">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+              </svg>
+            </button>
+          </div>
+        </div>
       </div>
-      <h2>${esLogin ? 'Ingresa a tu cuenta' : 'Crea una cuenta nueva'}</h2>
-      <form id="authForm" class="auth-form" novalidate>
-        ${esLogin ? '' : '<label>Nombre completo<input name="nombre" type="text" autocomplete="name" required placeholder="Ej. Juan Pérez"></label>'}
-        <label>Correo electrónico<input name="correo" type="email" autocomplete="email" required placeholder="nombre@correo.com"></label>
-        ${esLogin ? '' : '<label>Teléfono (9 dígitos, opcional)<input name="telefono" type="tel" autocomplete="tel" placeholder="987654321"></label>'}
-        <label>Contraseña<input name="password" type="password" autocomplete="${esLogin ? 'current-password' : 'new-password'}" required placeholder="${esLogin ? 'Tu contraseña' : 'Mínimo 6 caracteres'}"></label>
-        <button class="btn" type="submit">${esLogin ? 'Ingresar' : 'Registrarme e ingresar'}</button>
-      </form>
-    </section>`;
 
-  $('#tabLogin').onclick = () => { modoAuth = 'login'; pintarAuth(); };
-  $('#tabRegistro').onclick = () => { modoAuth = 'register'; pintarAuth(); };
-  $('#authForm').onsubmit = async (ev) => {
-    ev.preventDefault();
-    const datos = Object.fromEntries(new FormData(ev.target));
-    try {
-      const res = await api('POST', esLogin ? 'auth/login' : 'auth/register', datos);
-      usuarioActual = res.usuario;
-      actual = 'turnos';
-      editando = null;
-      avisar(esLogin ? `Bienvenido, ${usuarioActual.nombre}` : 'Cuenta creada con éxito');
-      await mostrar();
-    } catch (err) {
-      avisar(err.message, 'error');
-    }
-  };
-}
+      <!-- Menú Desplegable Móvil -->
+      <div id="mobile-menu" class="hidden md:hidden bg-charcoal border-b border-gold/20 px-4 pt-3 pb-6 space-y-3">
+        <a href="#inicio" class="mobile-link block py-2 px-3 rounded-lg text-sm font-medium text-ivory hover:bg-carbon hover:text-gold uppercase tracking-wider">Inicio</a>
+        <a href="#nosotros" class="mobile-link block py-2 px-3 rounded-lg text-sm font-medium text-ivory hover:bg-carbon hover:text-gold uppercase tracking-wider">Nuestra Esencia</a>
+        <a href="#servicios" class="mobile-link block py-2 px-3 rounded-lg text-sm font-medium text-ivory hover:bg-carbon hover:text-gold uppercase tracking-wider">Servicios y Tarifas</a>
+        <a href="#ubicacion" class="mobile-link block py-2 px-3 rounded-lg text-sm font-medium text-ivory hover:bg-carbon hover:text-gold uppercase tracking-wider">Cómo Ubicarnos</a>
+        <div class="pt-2">
+          <button onclick="irAGestion()" class="w-full py-3 rounded-lg bg-gold text-carbon font-bold text-xs tracking-widest uppercase">
+            Reservar Cita Ahora
+          </button>
+        </div>
+      </div>
+    </header>
 
-// ---------- Navegación ----------
-function pintarSesionBar() {
-  if (!usuarioActual) { $('#sesionBar').innerHTML = ''; return; }
-  const esAdmin = usuarioActual.rol === 'admin';
-  $('#sesionBar').innerHTML = `
-    <span>Hola, <strong>${esc(usuarioActual.nombre)}</strong></span>
-    <span class="badge ${esAdmin ? 'admin' : ''}">${esc(usuarioActual.rol)}</span>
-    <button type="button" class="btn sec" id="btnLogout">Cerrar sesión</button>
-  `;
-  $('#btnLogout').onclick = async () => {
-    try { await api('POST', 'auth/logout'); } catch {}
-    usuarioActual = null;
-    editando = null;
-    avisar('Sesión cerrada');
-    pintarAuth();
-  };
-}
+    <!-- SECCIÓN HERO -->
+    <section id="inicio" class="relative min-h-screen flex items-center justify-center pt-24 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_#242018_0%,_#111111_70%)] opacity-80 pointer-events-none"></div>
+      <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: radial-gradient(#C99E48 1px, transparent 1px); background-size: 28px 28px;"></div>
 
-function pintarTabs() {
-  const esAdmin = usuarioActual?.rol === 'admin';
-  const entidadesVisibles = Object.entries(ENT).filter(([, e]) => !e.soloAdmin || esAdmin);
-  if (!entidadesVisibles.some(([k]) => k === actual) && actual !== 'asistente') actual = 'turnos';
+      <div class="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center">
+        <!-- LOGOTIPO PRINCIPAL EMBLEMA SVG DETALLADO -->
+        <div class="mb-8 p-2">
+          <svg class="w-56 h-56 sm:w-64 sm:h-64 mx-auto drop-shadow-[0_10px_25px_rgba(201,158,72,0.18)]" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="130" cy="130" r="122" stroke="#C99E48" stroke-width="2"/>
+            <circle cx="130" cy="130" r="115" stroke="#C99E48" stroke-width="1" stroke-dasharray="3 3"/>
+            <circle cx="130" cy="130" r="94" stroke="#C99E48" stroke-width="1.5" stroke-opacity="0.6"/>
 
-  const items = [
-    ...entidadesVisibles.map(([k, e]) => [k, k === 'turnos' && !esAdmin ? 'Mis turnos' : e.titulo]),
-    ['asistente', 'Asistente'],
-  ];
-  $('#tabs').innerHTML = items.map(([k, t]) =>
-    `<button role="tab" aria-selected="${k === actual}" data-k="${k}">${t}</button>`).join('');
-  $('#tabs').querySelectorAll('button').forEach((b) => (b.onclick = () => { actual = b.dataset.k; editando = null; mostrar(); }));
-}
+            <defs>
+              <path id="topArc" d="M 38,130 A 92,92 0 1,1 222,130" />
+              <path id="bottomArc" d="M 222,130 A 92,92 0 1,1 38,130" />
+            </defs>
+            <text fill="#C99E48" font-family="Cinzel, serif" font-size="14" font-weight="700" letter-spacing="6">
+              <textPath href="#topArc" startOffset="50%" text-anchor="middle">BARBERÍA</textPath>
+            </text>
+            <text fill="#C99E48" font-family="Montserrat, sans-serif" font-size="11" font-weight="600" letter-spacing="4">
+              <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">• EST. 2018 •</textPath>
+            </text>
 
-async function mostrar() {
-  if (!usuarioActual) return pintarAuth();
-  pintarSesionBar();
-  pintarTabs();
-  try { actual === 'asistente' ? pintarAsistente() : await pintarEntidad(); }
-  catch (e) { avisar(e.message, 'error'); }
-}
+            <polygon points="32,130 35,132 34,129 37,127 33,127 32,124 31,127 27,127 30,129 29,132" fill="#C99E48"/>
+            <polygon points="228,130 231,132 230,129 233,127 229,127 228,124 227,127 223,127 226,129 225,132" fill="#C99E48"/>
 
-// ---------- CRUD genérico ----------
-async function pintarEntidad() {
-  const esAdmin = usuarioActual.rol === 'admin';
-  const e = ENT[actual];
-  const puedeEscribir = !e.escrituraAdmin || esAdmin;
-  const camposVisibles = e.campos.filter((c) => {
-    if (c.soloAdmin && !esAdmin) return false;
-    if (actual === 'turnos' && c.k === 'estado' && !esAdmin && !editando) return false;
-    return true;
-  });
+            <g stroke="#C99E48" stroke-width="3" stroke-linecap="round">
+              <line x1="92" y1="76" x2="164" y2="152" />
+              <line x1="168" y1="76" x2="96" y2="152" />
+              <circle cx="88" cy="160" r="10" fill="#111111" stroke-width="2.5"/>
+              <circle cx="172" cy="160" r="10" fill="#111111" stroke-width="2.5"/>
+              <circle cx="130" cy="115" r="3" fill="#C99E48"/>
+            </g>
 
-  for (const c of camposVisibles) if (c.from) cache[c.from] = await api('GET', c.from);
-  const filas = await api('GET', actual);
-  const v = editando ? filas.find((f) => f.id === editando) || {} : {};
+            <g transform="translate(130, 148)">
+              <path d="M-38 0 L38 0 L32 7 L-32 7 Z" fill="#C99E48"/>
+              <path d="M-42 -3 C-20 -8, 20 -8, 42 -3" stroke="#F4EFE6" stroke-width="1.5" stroke-linecap="round"/>
+            </g>
 
-  const campos = camposVisibles.map((c) => {
-    let val = v[c.k] ?? (c.k === 'estado' ? 'pendiente' : c.k === 'rol' ? 'cliente' : c.k === 'fecha' ? hoyISO() : '');
-    if (c.t === 'password') val = '';
-    if (c.k === 'hora') {
-      const horas = [];
-      for (let m = 9 * 60; m < 19 * 60; m += 30) {
-        const h = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-        horas.push(`<option value="${h}" ${h === val ? 'selected' : ''}>${h}</option>`);
+            <rect x="44" y="114" width="172" height="28" rx="4" fill="#111111" stroke="#C99E48" stroke-width="1.5"/>
+            <text x="130" y="133" fill="#F4EFE6" font-family="Cinzel, serif" font-size="14.5" font-weight="800" letter-spacing="2" text-anchor="middle">EL CABALLERO</text>
+          </svg>
+        </div>
+
+        <span class="inline-block px-4 py-1.5 rounded-full bg-charcoal border border-gold/30 text-gold text-xs font-semibold tracking-[0.2em] uppercase mb-5">
+          Tradición · Precisión · Estilo
+        </span>
+
+        <h1 class="font-cinzel text-3xl sm:text-5xl lg:text-6xl font-bold text-ivory leading-tight mb-6">
+          El arte del corte clásico y el <span class="text-gold italic font-playfair font-normal">cuidado masculino</span>
+        </h1>
+
+        <p class="max-w-2xl text-ivory/80 text-base sm:text-lg font-light leading-relaxed mb-10">
+          Un refugio pensado para el hombre moderno que valora la excelencia artesanal. Recuperamos los rituales tradicionales de barbería en un ambiente distinguido, relajado y con atención 100% personalizada.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
+          <a href="#ubicacion" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-charcoal hover:bg-gold/10 text-ivory border border-gold/50 hover:border-gold font-semibold text-xs sm:text-sm tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-2">
+            <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            Cómo Ubicarnos
+          </a>
+          <button onclick="irAGestion()" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gold hover:bg-gold-light text-carbon font-bold text-xs sm:text-sm tracking-widest uppercase transition-all duration-300 shadow-lg shadow-gold/20 cursor-pointer">
+            Reservar Cita
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN DESCRIPCIÓN: NUESTRA ESENCIA -->
+    <section id="nosotros" class="py-20 sm:py-28 bg-charcoal border-y border-gold/15 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+          <div class="lg:col-span-5">
+            <div class="relative rounded-2xl bg-carbon p-8 sm:p-10 border border-gold/30 shadow-2xl">
+              <div class="absolute top-3 left-3 w-6 h-6 border-t-2 border-l-2 border-gold rounded-tl-md"></div>
+              <div class="absolute top-3 right-3 w-6 h-6 border-t-2 border-r-2 border-gold rounded-tr-md"></div>
+              <div class="absolute bottom-3 left-3 w-6 h-6 border-b-2 border-l-2 border-gold rounded-bl-md"></div>
+              <div class="absolute bottom-3 right-3 w-6 h-6 border-b-2 border-r-2 border-gold rounded-br-md"></div>
+
+              <div class="text-center space-y-6">
+                <div class="w-16 h-16 mx-auto rounded-full bg-gold/10 border border-gold/40 flex items-center justify-center text-gold">
+                  <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                  </svg>
+                </div>
+                <blockquote class="font-playfair italic text-xl sm:text-2xl text-ivory leading-relaxed">
+                  “Un buen corte no es solo cuestión de tijeras; es escuchar, asesorar y devolverle a cada caballero su mejor versión.”
+                </blockquote>
+                <div class="pt-2 border-t border-gold/20">
+                  <p class="font-cinzel text-gold font-bold tracking-widest text-sm">MAESTRO JULIÁN MENDOZA</p>
+                  <p class="text-xs text-ivory/60 uppercase tracking-wider mt-1">Fundador · Barbería El Caballero</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-6">
+            <div class="flex items-center gap-3">
+              <span class="h-px w-10 bg-gold"></span>
+              <span class="text-gold text-xs font-semibold tracking-[0.25em] uppercase">Nuestra Esencia</span>
+            </div>
+
+            <h2 class="font-cinzel text-3xl sm:text-4xl font-bold text-ivory leading-snug">
+              Más que una barbería, un club de tradición y detalle desde 2018
+            </h2>
+
+            <p class="text-ivory/80 leading-relaxed text-base">
+              En <strong class="text-gold font-medium">Barbería El Caballero</strong> fusionamos las técnicas clásicas de la barbería europea con las tendencias contemporáneas. Cada sesión comienza con un diagnóstico personalizado según la fisonomía de tu rostro y tipo de cabello, acompañado siempre de una bebida de cortesía.
+            </p>
+
+            <p class="text-ivory/80 leading-relaxed text-base">
+              Nuestro sello distintivo es el <strong class="text-ivory font-medium">ritual de toalla caliente con aceites esenciales de eucalipto y sándalo</strong>, navaja de filo impecable y productos botánicos de primera línea para el cuidado de la piel y la barba.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
+              <div class="p-4 rounded-xl bg-carbon/80 border border-gold/15">
+                <p class="font-cinzel text-gold font-bold text-lg mb-1">100%</p>
+                <p class="text-xs text-ivory/75 uppercase tracking-wider">Asesoría de Imagen Personalizada</p>
+              </div>
+              <div class="p-4 rounded-xl bg-carbon/80 border border-gold/15">
+                <p class="font-cinzel text-gold font-bold text-lg mb-1">Ritual SPA</p>
+                <p class="text-xs text-ivory/75 uppercase tracking-wider">Toalla Caliente y Vapor de Ozono</p>
+              </div>
+              <div class="p-4 rounded-xl bg-carbon/80 border border-gold/15">
+                <p class="font-cinzel text-gold font-bold text-lg mb-1">Cortesía</p>
+                <p class="text-xs text-ivory/75 uppercase tracking-wider">Café Espresso o Bebida Fría</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN SERVICIOS DESTACADOS -->
+    <section id="servicios" class="py-20 sm:py-28 bg-carbon px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+
+        <div class="text-center max-w-2xl mx-auto mb-16">
+          <span class="text-gold text-xs font-semibold tracking-[0.25em] uppercase">Carta de Servicios</span>
+          <h2 class="font-cinzel text-3xl sm:text-4xl font-bold text-ivory mt-2 mb-4">Nuestras Especialidades</h2>
+          <div class="w-20 h-0.5 bg-gold mx-auto mb-4"></div>
+          <p class="text-ivory/70 text-sm sm:text-base">
+            Servicios ejecutados con precisión milimétrica y productos premium para el cuidado integral del caballero.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+          <div class="group rounded-2xl bg-charcoal p-7 border border-gold/20 hover:border-gold transition-all duration-300 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <span class="p-3 rounded-xl bg-carbon text-gold border border-gold/20">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"/>
+                  </svg>
+                </span>
+                <span class="font-cinzel text-2xl font-bold text-gold">S/ 15</span>
+              </div>
+              <h3 class="font-cinzel text-lg font-bold text-ivory mb-2 group-hover:text-gold transition-colors">Corte Clásico o Fade</h3>
+              <p class="text-sm text-ivory/70 leading-relaxed mb-6">
+                Corte a tijera o degradado moderno adaptado a tu estilo, lavado capilar revitalizante y peinado con ceras mate.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-gold/10 flex items-center justify-between text-xs text-ivory/60">
+              <span>Duración: 30 min</span>
+              <button onclick="irAGestion('Corte clásico')" class="text-gold hover:underline font-semibold uppercase tracking-wider cursor-pointer">Elegir →</button>
+            </div>
+          </div>
+
+          <div class="group rounded-2xl bg-charcoal p-7 border border-gold/20 hover:border-gold transition-all duration-300 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <span class="p-3 rounded-xl bg-carbon text-gold border border-gold/20">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/>
+                  </svg>
+                </span>
+                <span class="font-cinzel text-2xl font-bold text-gold">S/ 10</span>
+              </div>
+              <h3 class="font-cinzel text-lg font-bold text-ivory mb-2 group-hover:text-gold transition-colors">Ritual de Barba Real</h3>
+              <p class="text-sm text-ivory/70 leading-relaxed mb-6">
+                Perfilado a navaja, compresas de toalla caliente aromática, masaje facial relajante y bálsamo hidratante de argán.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-gold/10 flex items-center justify-between text-xs text-ivory/60">
+              <span>Duración: 30 min</span>
+              <button onclick="irAGestion('Barba')" class="text-gold hover:underline font-semibold uppercase tracking-wider cursor-pointer">Elegir →</button>
+            </div>
+          </div>
+
+          <div class="group relative rounded-2xl bg-charcoal p-7 border-2 border-gold shadow-xl shadow-gold/10 flex flex-col justify-between">
+            <span class="absolute -top-3 right-5 px-3 py-0.5 rounded-full bg-gold text-carbon text-[10px] font-bold uppercase tracking-widest">Más Solicitado</span>
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <span class="p-3 rounded-xl bg-gold/15 text-gold border border-gold/40">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                  </svg>
+                </span>
+                <span class="font-cinzel text-2xl font-bold text-gold">S/ 22</span>
+              </div>
+              <h3 class="font-cinzel text-lg font-bold text-ivory mb-2 group-hover:text-gold transition-colors">Experiencia El Caballero</h3>
+              <p class="text-sm text-ivory/70 leading-relaxed mb-6">
+                Combo completo: Corte de autor + Ritual de barba con toalla caliente + exfoliación facial suave + bebida de cortesía.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-gold/10 flex items-center justify-between text-xs text-ivory/60">
+              <span>Duración: 60 min</span>
+              <button onclick="irAGestion('Corte + barba')" class="text-gold hover:underline font-semibold uppercase tracking-wider cursor-pointer">Elegir →</button>
+            </div>
+          </div>
+
+          <div class="group rounded-2xl bg-charcoal p-7 border border-gold/20 hover:border-gold transition-all duration-300 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <span class="p-3 rounded-xl bg-carbon text-gold border border-gold/20">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                  </svg>
+                </span>
+                <span class="font-cinzel text-2xl font-bold text-gold">S/ 16</span>
+              </div>
+              <h3 class="font-cinzel text-lg font-bold text-ivory mb-2 group-hover:text-gold transition-colors">Afeitado Tradicional</h3>
+              <p class="text-sm text-ivory/70 leading-relaxed mb-6">
+                Afeitado clásico al ras con brocha de tejón, espuma tibia artesanal, doble pasada y loción calmante post-afeitado.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-gold/10 flex items-center justify-between text-xs text-ivory/60">
+              <span>Duración: 30 min</span>
+              <button onclick="irAGestion()" class="text-gold hover:underline font-semibold uppercase tracking-wider cursor-pointer">Elegir →</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN CÓMO UBICARNOS Y HORARIOS -->
+    <section id="ubicacion" class="py-20 sm:py-28 bg-charcoal border-t border-gold/20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+
+        <div class="text-center max-w-2xl mx-auto mb-16">
+          <span class="text-gold text-xs font-semibold tracking-[0.25em] uppercase">Visítanos</span>
+          <h2 class="font-cinzel text-3xl sm:text-4xl font-bold text-ivory mt-2 mb-4">Cómo Ubicarnos</h2>
+          <div class="w-20 h-0.5 bg-gold mx-auto mb-4"></div>
+          <p class="text-ivory/75 text-sm sm:text-base">
+            Estamos situados en el corazón de la ciudad, con fácil acceso peatonal y estacionamiento exclusivo para clientes.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+
+          <div class="lg:col-span-5 flex flex-col justify-between space-y-6 bg-carbon p-7 sm:p-8 rounded-2xl border border-gold/25">
+            <div class="space-y-4">
+              <div class="flex items-start gap-4">
+                <div class="p-3 rounded-xl bg-gold/10 text-gold border border-gold/30 shrink-0 mt-1">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="font-cinzel text-lg font-bold text-ivory">Dirección Exacta</h3>
+                  <p id="barber-address" class="text-gold font-medium text-base mt-1">Av. Principal 458, Centro Histórico</p>
+                  <p class="text-sm text-ivory/75 mt-2 leading-relaxed">
+                    <strong class="text-ivory font-medium">Referencias:</strong> A dos cuadras de la Plaza Central, justo frente al Parque de los Artesanos (edificio de fachada de ladrillo clásico con poste de barbero).
+                  </p>
+                  <div class="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-charcoal border border-gold/20 text-xs text-ivory/80">
+                    <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Estacionamiento privado gratuito a 30 metros
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-2">
+                <button onclick="copyAddress()" class="w-full py-3 px-4 rounded-xl bg-charcoal hover:bg-gold/15 border border-gold/40 text-ivory text-xs font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer">
+                  <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                  </svg>
+                  Copiar Dirección al Portapapeles
+                </button>
+              </div>
+            </div>
+
+            <hr class="border-gold/15">
+
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-cinzel text-lg font-bold text-ivory flex items-center gap-2">
+                  <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  Horarios de Atención
+                </h3>
+                <span id="status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/80 text-emerald-400 border border-emerald-500/30">
+                  <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span id="status-text">Verificando...</span>
+                </span>
+              </div>
+
+              <ul class="space-y-2 text-sm text-ivory/80 bg-charcoal/70 p-4 rounded-xl border border-gold/10">
+                <li class="flex justify-between py-1 border-b border-ivory/5">
+                  <span>Lunes a Sábado (Turnos Web)</span>
+                  <span class="font-semibold text-ivory">09:00 – 19:00</span>
+                </li>
+                <li class="flex justify-between py-1">
+                  <span>Domingos</span>
+                  <span class="font-semibold text-gold">Cerrado</span>
+                </li>
+              </ul>
+            </div>
+
+            <hr class="border-gold/15">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+  
+              <button onclick="irAGestion()" class="py-3 px-4 rounded-xl bg-gold hover:bg-gold-light text-carbon font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                Agendar Online
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 flex flex-col bg-carbon rounded-2xl border border-gold/25 overflow-hidden shadow-2xl">
+            <div class="px-5 py-3.5 bg-carbon border-b border-gold/20 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-gold"></span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-ivory">Mapa Interactivo · Centro Histórico</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="highlightRoute('plaza')" class="px-3 py-1 rounded-lg bg-charcoal hover:bg-gold/20 text-gold border border-gold/30 text-[11px] font-medium transition-colors cursor-pointer">
+                  Ruta desde Plaza Central
+                </button>
+                <button onclick="highlightRoute('parking')" class="px-3 py-1 rounded-lg bg-charcoal hover:bg-gold/20 text-ivory/80 border border-gold/20 text-[11px] font-medium transition-colors cursor-pointer">
+                  Ver Estacionamiento
+                </button>
+              </div>
+            </div>
+
+            <div class="relative flex-1 min-h-[380px] sm:min-h-[440px] bg-[#141414] flex items-center justify-center overflow-hidden">
+              <svg id="custom-map-svg" class="w-full h-full object-cover" viewBox="0 0 800 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="800" height="500" fill="#141414"/>
+                <rect x="40" y="40" width="180" height="130" rx="12" fill="#1C1C1C" stroke="#282828" stroke-width="2"/>
+                <rect x="270" y="40" width="230" height="130" rx="12" fill="#1C1C1C" stroke="#282828" stroke-width="2"/>
+                <rect x="550" y="40" width="210" height="130" rx="12" fill="#1C1C1C" stroke="#282828" stroke-width="2"/>
+                <rect x="40" y="220" width="180" height="140" rx="14" fill="#1B241E" stroke="#2E4234" stroke-width="2"/>
+                <circle cx="130" cy="290" r="26" fill="#233328" stroke="#3D5A45" stroke-width="1.5"/>
+                <text x="130" y="294" fill="#A3C4AC" font-family="Montserrat, sans-serif" font-size="11" font-weight="600" text-anchor="middle">PLAZA CENTRAL</text>
+                <rect x="270" y="220" width="230" height="140" rx="14" fill="#221F1A" stroke="#C99E48" stroke-width="1.5" stroke-opacity="0.5"/>
+                <rect x="270" y="405" width="230" height="75" rx="12" fill="#1B241E" stroke="#2E4234" stroke-width="2"/>
+                <text x="385" y="447" fill="#A3C4AC" font-family="Montserrat, sans-serif" font-size="11" font-weight="600" text-anchor="middle">PARQUE DE LOS ARTESANOS</text>
+                <rect id="parking-zone" x="550" y="220" width="210" height="140" rx="12" fill="#1C1C1C" stroke="#333333" stroke-width="2"/>
+                <g transform="translate(655, 285)">
+                  <rect x="-18" y="-18" width="36" height="36" rx="8" fill="#252525" stroke="#C99E48" stroke-width="1.5"/>
+                  <text x="0" y="6" fill="#C99E48" font-family="Cinzel, serif" font-size="18" font-weight="700" text-anchor="middle">P</text>
+                  <text x="0" y="34" fill="#F4EFE6" fill-opacity="0.7" font-family="Montserrat, sans-serif" font-size="10" text-anchor="middle">ESTACIONAMIENTO</text>
+                </g>
+                <rect x="40" y="405" width="180" height="75" rx="12" fill="#1C1C1C" stroke="#282828" stroke-width="2"/>
+                <rect x="550" y="405" width="210" height="75" rx="12" fill="#1C1C1C" stroke="#282828" stroke-width="2"/>
+                <line x1="0" y1="382" x2="800" y2="382" stroke="#2A2A2A" stroke-width="24"/>
+                <line x1="0" y1="382" x2="800" y2="382" stroke="#C99E48" stroke-opacity="0.25" stroke-width="1" stroke-dasharray="8 8"/>
+                <text x="130" y="386" fill="#F4EFE6" fill-opacity="0.6" font-family="Montserrat, sans-serif" font-size="10" font-weight="600" letter-spacing="2" text-anchor="middle">AV. PRINCIPAL</text>
+                <line x1="0" y1="195" x2="800" y2="195" stroke="#262626" stroke-width="18"/>
+                <text x="655" y="199" fill="#F4EFE6" fill-opacity="0.45" font-family="Montserrat, sans-serif" font-size="9" letter-spacing="2" text-anchor="middle">CALLE DEL COMERCIO</text>
+                <line x1="245" y1="0" x2="245" y2="500" stroke="#262626" stroke-width="18"/>
+                <line x1="525" y1="0" x2="525" y2="500" stroke="#262626" stroke-width="18"/>
+                <text x="245" y="110" fill="#F4EFE6" fill-opacity="0.45" font-family="Montserrat, sans-serif" font-size="9" letter-spacing="2" text-anchor="middle" transform="rotate(-90 245 110)">JR. LIBERTAD</text>
+                <text x="525" y="110" fill="#F4EFE6" fill-opacity="0.45" font-family="Montserrat, sans-serif" font-size="9" letter-spacing="2" text-anchor="middle" transform="rotate(-90 525 110)">CALLE REAL</text>
+                <path id="route-plaza" d="M 130 360 L 130 382 L 385 382 L 385 352" stroke="#C99E48" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 6" fill="none" class="opacity-0 transition-opacity duration-500"/>
+                <path id="route-parking" d="M 655 360 L 655 382 L 385 382 L 385 352" stroke="#34D399" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 6" fill="none" class="opacity-0 transition-opacity duration-500"/>
+                <g transform="translate(385, 325)" class="cursor-pointer" onclick="irAGestion()">
+                  <circle cx="0" cy="0" r="28" fill="#C99E48" fill-opacity="0.2">
+                    <animate attributeName="r" from="16" to="42" dur="2s" repeatCount="indefinite"/>
+                    <animate attributeName="opacity" from="0.6" to="0" dur="2s" repeatCount="indefinite"/>
+                  </circle>
+                  <path d="M0 -34 C-14 -34 -24 -23 -24 -10 C-24 6 0 24 0 24 C0 24 24 6 24 -10 C24 -23 14 -34 0 -34 Z" fill="#C99E48" stroke="#111111" stroke-width="2"/>
+                  <g transform="translate(0, -54)">
+                    <rect x="-105" y="-18" width="210" height="30" rx="8" fill="#111111" stroke="#C99E48" stroke-width="1.5"/>
+                    <text x="0" y="1" fill="#F4EFE6" font-family="Cinzel, serif" font-size="11" font-weight="700" text-anchor="middle">BARBERÍA EL CABALLERO</text>
+                  </g>
+                </g>
+              </svg>
+
+              <div id="map-helper-text" class="absolute bottom-3 left-3 right-3 sm:right-auto bg-carbon/90 backdrop-blur-md border border-gold/30 px-4 py-2 rounded-xl text-xs text-ivory/90 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-gold animate-ping"></span>
+                <span>Av. Principal 458 — Frente al Parque de los Artesanos</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-carbon border-t border-gold/20 py-12 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-3">
+          <span class="font-cinzel font-bold text-lg tracking-widest text-gold">EL CABALLERO</span>
+          <span class="text-ivory/30">|</span>
+          <span class="text-xs text-ivory/60 uppercase tracking-widest">Barbería Clásica · Est. 2018</span>
+        </div>
+        <p class="text-xs text-ivory/50 text-center">
+          © 2026 Barbería El Caballero. Todos los derechos reservados. Av. Principal 458, Centro Histórico.
+        </p>
+        <div class="flex items-center gap-5 text-xs text-ivory/70">
+          <a href="#inicio" class="hover:text-gold transition-colors">Inicio</a>
+          <a href="#nosotros" class="hover:text-gold transition-colors">Nosotros</a>
+          <a href="#servicios" class="hover:text-gold transition-colors">Servicios</a>
+          <a href="#ubicacion" class="hover:text-gold transition-colors">Ubicación</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- NOTIFICACIÓN TOAST -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+      <div class="bg-carbon border border-gold text-ivory px-5 py-3.5 rounded-xl shadow-2xl flex items-center gap-3">
+        <svg class="w-5 h-5 text-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+        </svg>
+        <span id="toast-message" class="text-xs sm:text-sm font-medium">Dirección copiada al portapapeles</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       VISTA 2: LOGIN, REGISTRO Y GESTIÓN DE TURNOS (EL CABALLERO)
+       ===================================================================== -->
+  <div id="app-view" style="display:none">
+    <div class="gold-bar" aria-hidden="true"></div>
+    <header class="app-header">
+      <button type="button" class="brand-btn" onclick="volverAlInicio()" title="Volver al inicio">
+        <svg style="width:40px;height:40px;color:#C99E48;flex-shrink:0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="2" stroke-dasharray="4 2"/>
+          <circle cx="50" cy="50" r="41" stroke="currentColor" stroke-width="1"/>
+          <path d="M32 30L68 66M68 30L32 66" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="29" cy="69" r="6" stroke="currentColor" stroke-width="2.5"/>
+          <circle cx="71" cy="69" r="6" stroke="currentColor" stroke-width="2.5"/>
+          <rect x="46" y="22" width="8" height="56" rx="4" fill="#111111" stroke="currentColor" stroke-width="2"/>
+          <path d="M46 34L54 40M46 46L54 52M46 58L54 64" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <div>
+          <span class="brand-title">EL CABALLERO</span>
+          <span class="brand-sub">Barbería · Est. 2018</span>
+        </div>
+      </button>
+
+      <div class="header-actions">
+        <div id="sesionBar" class="sesion-bar"></div>
+        <button type="button" class="btn sec" onclick="volverAlInicio()">← Volver al inicio</button>
+      </div>
+    </header>
+    <nav role="tablist" id="tabs" class="app-tabs"></nav>
+    <div id="aviso" role="status" aria-live="polite"></div>
+    <main id="vista"></main>
+  </div>
+
+  <!-- =====================================================================
+       SCRIPTS: INICIO + API REST + AUTENTICACIÓN + TURNOS + IA
+       ===================================================================== -->
+  <script>
+    // ---------- 1. Scripts de la página de inicio ----------
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    mobileLinks.forEach((link) => link.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+    function updateOpeningStatus() {
+      const now = new Date();
+      const day = now.getDay();
+      const currentMinutes = now.getHours() * 60 + now.getMinutes();
+      const isOpen = day >= 1 && day <= 6 && currentMinutes >= 540 && currentMinutes < 1140;
+
+      const badge = document.getElementById('status-badge');
+      const dot = document.getElementById('status-dot');
+      const text = document.getElementById('status-text');
+      if (!badge || !dot || !text) return;
+
+      if (isOpen) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/80 text-emerald-400 border border-emerald-500/30';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        text.textContent = 'Abierto ahora';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-950/80 text-amber-400 border border-amber-500/30';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        text.textContent = 'Cerrado ahora';
       }
-      return `<label>${c.l}<select name="hora">${horas.join('')}</select></label>`;
     }
-    if (c.k === 'id_barbero') {
-      const actualBarbero = cache.barberos.find((b) => b.id == val);
-      const opcionesDL = cache.barberos
-        .map((b) => `<option value="${esc(b.nombre)}">${esc(b.especialidad)}</option>`)
-        .join('');
-      return `<label>${c.l}
-        <input type="search" id="buscarBarbero" list="listaBarberos" value="${esc(actualBarbero?.nombre || '')}" placeholder="Escribe o elige un barbero..." autocomplete="off">
-        <input type="hidden" name="id_barbero" value="${esc(actualBarbero?.id || '')}">
-        <datalist id="listaBarberos">${opcionesDL}</datalist>
-      </label>`;
+
+    function copyAddress() {
+      const addressText = 'Barbería El Caballero - Av. Principal 458, Centro Histórico (Frente al Parque de los Artesanos)';
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(addressText)
+          .then(() => showToast('¡Dirección copiada! Lista para pegar en tu GPS o WhatsApp.'))
+          .catch(() => showToast('Dirección: Av. Principal 458, Centro Histórico'));
+        return;
+      }
+      showToast('Dirección: Av. Principal 458, Centro Histórico');
     }
-    if (c.t === 'select') {
-      const opciones = (actual === 'turnos' && c.k === 'estado' && !esAdmin)
-        ? ['pendiente', 'cancelado']
-        : c.opciones;
-      const ops = c.from
-        ? cache[c.from].map((o) => `<option value="${o.id}" ${o.id == val ? 'selected' : ''}>${esc(o[c.texto])}</option>`)
-        : opciones.map((o) => `<option ${o === val ? 'selected' : ''}>${o}</option>`);
-      return `<label>${c.l}<select name="${c.k}">${ops.join('')}</select></label>`;
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3500);
     }
-    const ph = editando && c.placeholderEdicion ? `placeholder="${c.placeholderEdicion}"` : '';
-    const minFecha = actual === 'turnos' && c.t === 'date' ? `min="${hoyISO()}"` : '';
-    return `<label>${c.l}<input name="${c.k}" type="${c.t}" value="${esc(val)}" ${ph} ${minFecha} ${c.step ? `step="${c.step}"` : ''}></label>`;
-  }).join('');
 
-  const extra = actual === 'turnos' ? `
-    <label>Preferencia<select name="preferencia"><option value="cualquiera">Cualquier hora</option><option value="manana">Mañana</option><option value="tarde">Tarde</option></select></label>
-    <div class="acciones"><button type="button" class="btn sec" id="btnLibres">Ver horarios libres</button></div>
-    <div class="chips" id="chips"></div>` : '';
+    function highlightRoute(type) {
+      const routePlaza = document.getElementById('route-plaza');
+      const routeParking = document.getElementById('route-parking');
+      const helperText = document.getElementById('map-helper-text');
+      routePlaza.classList.add('opacity-0');
+      routeParking.classList.add('opacity-0');
 
-  const cabecera = e.cols.map(([, t]) => `<th>${t}</th>`).join('') + (puedeEscribir ? '<th></th>' : '');
-  let filtroEstado = window._filtroEstado || '';
-  const filasFiltradas = (actual === 'turnos' && filtroEstado)
-    ? filas.filter((f) => f.estado === filtroEstado)
-    : filas;
-  const cuerpo = filas.map((f) => `<tr>${e.cols.map(([k]) =>
-    `<td class="${k === 'estado' ? 'estado-' + f[k] : ''}">${esc(k === 'precio' ? Number(f[k]).toFixed(2) : f[k])}</td>`).join('')}
-    ${puedeEscribir ? `<td><button class="btn sec" data-ed="${f.id}">Editar</button><button class="btn danger" data-del="${f.id}">Eliminar</button></td>` : ''}</tr>`).join('');
+      if (type === 'plaza') {
+        routePlaza.classList.remove('opacity-0');
+        helperText.innerHTML = '<span class="w-2 h-2 rounded-full bg-gold"></span><span>Desde Plaza Central: Camina 2 cuadras al este por Av. Principal.</span>';
+      } else if (type === 'parking') {
+        routeParking.classList.remove('opacity-0');
+        helperText.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Estacionamiento exclusivo gratuito sobre Calle Real (a 30 metros).</span>';
+      }
+    }
 
-  const seccionForm = puedeEscribir ? `
-    <section><h2>${editando ? 'Editar' : 'Nuevo'} ${e.singular}</h2>
-      <form id="form" novalidate>${campos}${extra}
-        <div class="acciones"><button class="btn" type="submit">${editando ? 'Guardar cambios' : 'Registrar ' + e.singular}</button>
-        ${editando ? '<button class="btn sec" type="button" id="cancelar">Cancelar edición</button>' : ''}</div>
-      </form></section>` : '';
+    // ---------- 2. Cambio entre Inicio y Gestión de Turnos ----------
+    let servicioSugerido = null;
 
-  $('#vista').innerHTML = `
-    ${seccionForm}
-    <section><h2>${actual === 'turnos' && !esAdmin ? 'Mis turnos registrados' : e.titulo + ' registrados'}</h2>
-      ${filas.length ? `<div class="tabla"><table><thead><tr>${cabecera}</tr></thead><tbody>${cuerpo}</tbody></table></div>`
-        : `<p class="vacio">Aún no hay ${e.titulo.toLowerCase()} registrados.</p>`}
-    </section>`;
+    function irAGestion(nombreServicio = null) {
+      servicioSugerido = nombreServicio;
+      document.getElementById('landing-view').style.display = 'none';
+      document.getElementById('app-view').style.display = 'block';
+      window.scrollTo(0, 0);
+      mostrar();
+    }
 
-  if (puedeEscribir) {
-    $('#form').onsubmit = async (ev) => {
-      ev.preventDefault();
-      const fd = Object.fromEntries(new FormData(ev.target));
-      const cuerpoReq = {};
-      camposVisibles.forEach((c) => (cuerpoReq[c.k] = fd[c.k]));
-      try {
-        if (editando) await api('PUT', `${actual}/${editando}`, cuerpoReq);
-        else await api('POST', actual, cuerpoReq);
-        avisar(editando ? 'Cambios guardados' : 'Registro guardado');
-        editando = null; await mostrar();
-      } catch (err) { avisar(err.message, 'error'); }
+    function volverAlInicio() {
+      document.getElementById('app-view').style.display = 'none';
+      document.getElementById('landing-view').style.display = 'block';
+      window.scrollTo(0, 0);
+    }
+
+    // ---------- 3. Configuración del sistema de gestión ----------
+    const ENT = {
+      turnos: {
+        titulo: 'Turnos', singular: 'turno',
+        cols: [['fecha', 'Fecha'], ['hora', 'Hora'], ['cliente', 'Cliente'], ['barbero', 'Barbero'], ['servicio', 'Servicio'], ['estado', 'Estado']],
+        campos: [
+          { k: 'id_usuario', l: 'Cliente', t: 'select', from: 'usuarios', texto: 'nombre', soloAdmin: true },
+          { k: 'id_barbero', l: 'Barbero', t: 'select', from: 'barberos', texto: 'nombre' },
+          { k: 'id_servicio', l: 'Servicio', t: 'select', from: 'servicios', texto: 'nombre' },
+          { k: 'fecha', l: 'Fecha', t: 'date' },
+          { k: 'hora', l: 'Hora (HH:MM)', t: 'time' },
+          { k: 'estado', l: 'Estado', t: 'select', opciones: ['pendiente', 'confirmado', 'cancelado'] },
+        ],
+      },
+      usuarios: {
+        titulo: 'Clientes', singular: 'cliente', soloAdmin: true,
+        cols: [['nombre', 'Nombre'], ['correo', 'Correo'], ['telefono', 'Teléfono'], ['rol', 'Rol']],
+        campos: [
+          { k: 'nombre', l: 'Nombre', t: 'text' },
+          { k: 'correo', l: 'Correo', t: 'email' },
+          { k: 'telefono', l: 'Teléfono (9 dígitos)', t: 'tel' },
+          { k: 'rol', l: 'Rol', t: 'select', opciones: ['cliente', 'admin'] },
+          { k: 'password', l: 'Contraseña', t: 'password', placeholderEdicion: 'Dejar vacío para mantener' },
+        ],
+      },
+      barberos: {
+        titulo: 'Barberos', singular: 'barbero', escrituraAdmin: true,
+        cols: [['nombre', 'Nombre'], ['especialidad', 'Especialidad']],
+        campos: [{ k: 'nombre', l: 'Nombre', t: 'text' }, { k: 'especialidad', l: 'Especialidad', t: 'text' }],
+      },
+      servicios: {
+        titulo: 'Servicios', singular: 'servicio', escrituraAdmin: true,
+        cols: [['nombre', 'Nombre'], ['duracion_min', 'Duración (min)'], ['precio', 'Precio (S/)']],
+        campos: [
+          { k: 'nombre', l: 'Nombre', t: 'text' },
+          { k: 'duracion_min', l: 'Duración (min)', t: 'number' },
+          { k: 'precio', l: 'Precio (S/)', t: 'number', step: '0.01' },
+        ],
+      },
     };
-    if ($('#cancelar')) $('#cancelar').onclick = () => { editando = null; mostrar(); };
-    document.querySelectorAll('[data-ed]').forEach((b) => (b.onclick = () => { editando = Number(b.dataset.ed); mostrar(); scrollTo(0, 0); }));
-    document.querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => {
-      if (!confirm('¿Eliminar este registro? Esta acción no se puede deshacer.')) return;
-      try { await api('DELETE', `${actual}/${b.dataset.del}`); avisar('Registro eliminado'); await mostrar(); }
-      catch (err) { avisar(err.message, 'error'); }
-    }));
-    if (actual === 'turnos') {
-      $('#btnLibres').onclick = verLibres;
-      const inputBarbero = $('#buscarBarbero');
-      const hiddenBarbero = $('[name="id_barbero"]');
-      if (inputBarbero && hiddenBarbero) {
-        const sincronizarBarbero = () => {
-          const txt = inputBarbero.value.trim().toLowerCase();
-          const encontrado = cache.barberos.find((b) => b.nombre.toLowerCase() === txt);
-          hiddenBarbero.value = encontrado ? encontrado.id : '';
+
+    const $ = (s) => document.querySelector(s);
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const hoyISO = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    let usuarioActual = null;
+    let modoAuth = 'login';
+    let actual = 'turnos';
+    let editando = null;
+    const cache = {};
+
+    async function api(metodo, ruta, cuerpo) {
+      let r;
+      try {
+        r = await fetch('/api/' + ruta, {
+          method: metodo,
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+        });
+      } catch {
+        throw new Error('No hay conexión con el servidor. Verifica que esté encendido.');
+      }
+      const data = await r.json().catch(() => ({}));
+      if (r.status === 401 && !ruta.startsWith('auth/')) {
+        usuarioActual = null;
+        mostrar();
+      }
+      if (!r.ok) throw new Error(data.error || 'Error inesperado (' + r.status + ')');
+      return data;
+    }
+
+    let temporizador;
+    function avisar(texto, tipo = 'ok') {
+      $('#aviso').innerHTML = `<div class="${tipo}">${esc(texto)}</div>`;
+      clearTimeout(temporizador);
+      temporizador = setTimeout(() => ($('#aviso').innerHTML = ''), 5000);
+    }
+
+    // ---------- 4. Login y Registro ----------
+    function pintarAuth() {
+      $('#tabs').innerHTML = '';
+      $('#sesionBar').innerHTML = '';
+      const esLogin = modoAuth === 'login';
+      $('#vista').innerHTML = `
+        <section class="auth-wrap">
+          <div class="auth-tabs">
+            <button type="button" class="btn ${esLogin ? '' : 'sec'}" id="tabLogin">Iniciar sesión</button>
+            <button type="button" class="btn ${!esLogin ? '' : 'sec'}" id="tabRegistro">Crear cuenta</button>
+          </div>
+          <h2>${esLogin ? 'Ingresa a tu cuenta' : 'Crea una cuenta nueva'}</h2>
+          <form id="authForm" class="auth-form" novalidate>
+            ${esLogin ? '' : '<label>Nombre completo<input name="nombre" type="text" autocomplete="name" required placeholder="Ej. Juan Pérez"></label>'}
+            <label>Correo electrónico<input name="correo" type="email" autocomplete="email" required placeholder="nombre@correo.com"></label>
+            ${esLogin ? '' : '<label>Teléfono (9 dígitos, opcional)<input name="telefono" type="tel" autocomplete="tel" placeholder="987654321"></label>'}
+            <label>Contraseña<input name="password" type="password" autocomplete="${esLogin ? 'current-password' : 'new-password'}" required placeholder="${esLogin ? 'Tu contraseña' : 'Mínimo 6 caracteres'}"></label>
+            <button class="btn" type="submit">${esLogin ? 'Ingresar' : 'Registrarme e ingresar'}</button>
+          </form>
+        </section>`;
+
+      $('#tabLogin').onclick = () => { modoAuth = 'login'; pintarAuth(); };
+      $('#tabRegistro').onclick = () => { modoAuth = 'register'; pintarAuth(); };
+      $('#authForm').onsubmit = async (ev) => {
+        ev.preventDefault();
+        const datos = Object.fromEntries(new FormData(ev.target));
+        try {
+          const res = await api('POST', esLogin ? 'auth/login' : 'auth/register', datos);
+          usuarioActual = res.usuario;
+          actual = 'turnos';
+          editando = null;
+          avisar(esLogin ? `Bienvenido, ${usuarioActual.nombre}` : 'Cuenta creada con éxito');
+          await mostrar();
+        } catch (err) {
+          avisar(err.message, 'error');
+        }
+      };
+    }
+
+    // ---------- 5. Navegación del panel ----------
+    function pintarSesionBar() {
+      if (!usuarioActual) { $('#sesionBar').innerHTML = ''; return; }
+      const esAdmin = usuarioActual.rol === 'admin';
+      $('#sesionBar').innerHTML = `
+        <span>Hola, <strong>${esc(usuarioActual.nombre)}</strong></span>
+        <span class="badge ${esAdmin ? 'admin' : ''}">${esc(usuarioActual.rol)}</span>
+        <button type="button" class="btn sec" id="btnLogout">Cerrar sesión</button>
+      `;
+      $('#btnLogout').onclick = async () => {
+        try { await api('POST', 'auth/logout'); } catch {}
+        usuarioActual = null;
+        editando = null;
+        avisar('Sesión cerrada');
+        pintarAuth();
+      };
+    }
+
+    function pintarTabs() {
+      const esAdmin = usuarioActual?.rol === 'admin';
+      const entidadesVisibles = Object.entries(ENT).filter(([, e]) => !e.soloAdmin || esAdmin);
+      if (!entidadesVisibles.some(([k]) => k === actual) && actual !== 'asistente') actual = 'turnos';
+
+      const items = [
+        ...entidadesVisibles.map(([k, e]) => [k, k === 'turnos' && !esAdmin ? 'Mis turnos' : e.titulo]),
+        ['asistente', 'Asistente'],
+      ];
+      $('#tabs').innerHTML = items.map(([k, t]) =>
+        `<button role="tab" aria-selected="${k === actual}" data-k="${k}">${t}</button>`).join('');
+      $('#tabs').querySelectorAll('button').forEach((b) => (b.onclick = () => { actual = b.dataset.k; editando = null; mostrar(); }));
+    }
+
+    async function mostrar() {
+      const navCta = document.getElementById('navCtaBtn');
+      if (navCta) navCta.textContent = usuarioActual ? 'Mis Turnos' : 'Reservar Cita';
+
+      if (document.getElementById('app-view').style.display === 'none') return;
+      if (!usuarioActual) return pintarAuth();
+      pintarSesionBar();
+      pintarTabs();
+      try { actual === 'asistente' ? pintarAsistente() : await pintarEntidad(); }
+      catch (e) { avisar(e.message, 'error'); }
+    }
+
+    // ---------- 6. CRUD genérico ----------
+    async function pintarEntidad() {
+      const esAdmin = usuarioActual.rol === 'admin';
+      const e = ENT[actual];
+      const puedeEscribir = !e.escrituraAdmin || esAdmin;
+      const camposVisibles = e.campos.filter((c) => {
+        if (c.soloAdmin && !esAdmin) return false;
+        if (actual === 'turnos' && c.k === 'estado' && !esAdmin && !editando) return false;
+        return true;
+      });
+
+      for (const c of camposVisibles) if (c.from) cache[c.from] = await api('GET', c.from);
+      const filas = await api('GET', actual);
+      const v = editando ? filas.find((f) => f.id === editando) || {} : {};
+
+      // Si vino desde una tarjeta de servicio en el inicio, preselecciona el servicio
+      let servicioInicial = '';
+      if (actual === 'turnos' && !editando && servicioSugerido && cache.servicios?.length) {
+        const match = cache.servicios.find((s) => s.nombre.toLowerCase().includes(servicioSugerido.toLowerCase()));
+        if (match) servicioInicial = match.id;
+        servicioSugerido = null;
+      }
+
+      const campos = camposVisibles.map((c) => {
+        let val = v[c.k] ?? (c.k === 'id_servicio' && servicioInicial ? servicioInicial : c.k === 'estado' ? 'pendiente' : c.k === 'rol' ? 'cliente' : c.k === 'fecha' ? hoyISO() : '');
+        if (c.t === 'password') val = '';
+
+        if (c.k === 'hora') {
+          const horas = [];
+          for (let m = 9 * 60; m < 19 * 60; m += 30) {
+            const h = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+            horas.push(`<option value="${h}" ${h === val ? 'selected' : ''}>${h}</option>`);
+          }
+          return `<label>${c.l}<select name="hora">${horas.join('')}</select></label>`;
+        }
+
+        if (c.k === 'id_barbero') {
+          const actualBarbero = cache.barberos.find((b) => b.id == val);
+          const opcionesDL = cache.barberos
+            .map((b) => `<option value="${esc(b.nombre)}">${esc(b.especialidad)}</option>`)
+            .join('');
+          return `<label>${c.l}
+            <input type="search" id="buscarBarbero" list="listaBarberos" value="${esc(actualBarbero?.nombre || '')}" placeholder="Escribe o elige un barbero..." autocomplete="off">
+            <input type="hidden" name="id_barbero" value="${esc(actualBarbero?.id || '')}">
+            <datalist id="listaBarberos">${opcionesDL}</datalist>
+          </label>`;
+        }
+
+        if (c.t === 'select') {
+          const opciones = (actual === 'turnos' && c.k === 'estado' && !esAdmin)
+            ? ['pendiente', 'cancelado']
+            : c.opciones;
+          const ops = c.from
+            ? cache[c.from].map((o) => `<option value="${o.id}" ${o.id == val ? 'selected' : ''}>${esc(o[c.texto])}</option>`)
+            : opciones.map((o) => `<option ${o === val ? 'selected' : ''}>${o}</option>`);
+          return `<label>${c.l}<select name="${c.k}">${ops.join('')}</select></label>`;
+        }
+
+        const ph = editando && c.placeholderEdicion ? `placeholder="${c.placeholderEdicion}"` : '';
+        const minFecha = actual === 'turnos' && c.t === 'date' ? `min="${hoyISO()}"` : '';
+        return `<label>${c.l}<input name="${c.k}" type="${c.t}" value="${esc(val)}" ${ph} ${minFecha} ${c.step ? `step="${c.step}"` : ''}></label>`;
+      }).join('');
+
+      const extra = actual === 'turnos' ? `
+        <label>Preferencia<select name="preferencia"><option value="cualquiera">Cualquier hora</option><option value="manana">Mañana</option><option value="tarde">Tarde</option></select></label>
+        <div class="acciones"><button type="button" class="btn sec" id="btnLibres">Ver horarios libres</button></div>
+        <div class="chips" id="chips"></div>` : '';
+
+      const filtroEstado = window._filtroEstado || '';
+      const filasFiltradas = (actual === 'turnos' && filtroEstado)
+        ? filas.filter((f) => f.estado === filtroEstado)
+        : filas;
+
+      const cabecera = e.cols.map(([, t]) => `<th>${t}</th>`).join('') + (puedeEscribir ? '<th></th>' : '');
+      const cuerpo = filasFiltradas.map((f) => `<tr>${e.cols.map(([k]) =>
+        `<td class="${k === 'estado' ? 'estado-' + f[k] : ''}">${esc(k === 'precio' ? Number(f[k]).toFixed(2) : f[k])}</td>`).join('')}
+        ${puedeEscribir ? `<td><button class="btn sec" data-ed="${f.id}">Editar</button><button class="btn danger" data-del="${f.id}">Eliminar</button></td>` : ''}</tr>`).join('');
+
+      const seccionForm = puedeEscribir ? `
+        <section><h2>${editando ? 'Editar' : 'Nuevo'} ${e.singular}</h2>
+          <form id="form" novalidate>${campos}${extra}
+            <div class="acciones"><button class="btn" type="submit">${editando ? 'Guardar cambios' : 'Registrar ' + e.singular}</button>
+            ${editando ? '<button class="btn sec" type="button" id="cancelar">Cancelar edición</button>' : ''}</div>
+          </form></section>` : '';
+
+      const selectorFiltro = actual === 'turnos' ? `
+        <div class="filtro-box">
+          <span>Filtrar:</span>
+          <select id="filtroEstado">
+            <option value="">Todos</option>
+            <option value="pendiente" ${filtroEstado === 'pendiente' ? 'selected' : ''}>Pendiente</option>
+            <option value="confirmado" ${filtroEstado === 'confirmado' ? 'selected' : ''}>Confirmado</option>
+            <option value="cancelado" ${filtroEstado === 'cancelado' ? 'selected' : ''}>Cancelado</option>
+          </select>
+        </div>` : '';
+
+      $('#vista').innerHTML = `
+        ${seccionForm}
+        <section>
+          <div class="tabla-header">
+            <h2>${actual === 'turnos' && !esAdmin ? 'Mis turnos registrados' : e.titulo + ' registrados'}</h2>
+            ${selectorFiltro}
+          </div>
+          ${filasFiltradas.length ? `<div class="tabla"><table><thead><tr>${cabecera}</tr></thead><tbody>${cuerpo}</tbody></table></div>`
+            : `<p class="vacio">No hay ${e.titulo.toLowerCase()} para mostrar.</p>`}
+        </section>`;
+
+      if ($('#filtroEstado')) {
+        $('#filtroEstado').onchange = (ev) => {
+          window._filtroEstado = ev.target.value;
+          mostrar();
         };
-        inputBarbero.addEventListener('input', sincronizarBarbero);
-        inputBarbero.addEventListener('change', sincronizarBarbero);
+      }
+
+      if (puedeEscribir) {
+        $('#form').onsubmit = async (ev) => {
+          ev.preventDefault();
+          const fd = Object.fromEntries(new FormData(ev.target));
+          const cuerpoReq = {};
+          camposVisibles.forEach((c) => (cuerpoReq[c.k] = fd[c.k]));
+          try {
+            if (editando) await api('PUT', `${actual}/${editando}`, cuerpoReq);
+            else await api('POST', actual, cuerpoReq);
+            avisar(editando ? 'Cambios guardados' : 'Registro guardado');
+            editando = null; await mostrar();
+          } catch (err) { avisar(err.message, 'error'); }
+        };
+        if ($('#cancelar')) $('#cancelar').onclick = () => { editando = null; mostrar(); };
+        document.querySelectorAll('[data-ed]').forEach((b) => (b.onclick = () => { editando = Number(b.dataset.ed); mostrar(); scrollTo(0, 0); }));
+        document.querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => {
+          if (!confirm('¿Eliminar este registro? Esta acción no se puede deshacer.')) return;
+          try { await api('DELETE', `${actual}/${b.dataset.del}`); avisar('Registro eliminado'); await mostrar(); }
+          catch (err) { avisar(err.message, 'error'); }
+        }));
+
+        if (actual === 'turnos') {
+          $('#btnLibres').onclick = verLibres;
+          const inputBarbero = $('#buscarBarbero');
+          const hiddenBarbero = $('[name="id_barbero"]');
+          if (inputBarbero && hiddenBarbero) {
+            const sincronizarBarbero = () => {
+              const txt = inputBarbero.value.trim().toLowerCase();
+              const encontrado = cache.barberos.find((b) => b.nombre.toLowerCase() === txt);
+              hiddenBarbero.value = encontrado ? encontrado.id : '';
+            };
+            inputBarbero.addEventListener('input', sincronizarBarbero);
+            inputBarbero.addEventListener('change', sincronizarBarbero);
+          }
+        }
       }
     }
-  }
-}
 
-// ---------- IA: horarios libres recomendados ----------
-async function verLibres() {
-  const f = Object.fromEntries(new FormData($('#form')));
-  try {
-    const r = await api('POST', 'ia/recomendar-horario', {
-      fecha: f.fecha, id_barbero: f.id_barbero, id_servicio: f.id_servicio, preferencia: f.preferencia,
-    });
-    if (r.aviso) avisar(r.aviso, 'error');
-    const chip = (h, rec) => `<button type="button" class="chip ${rec ? 'rec' : ''}" data-h="${h}">${h}</button>`;
-    $('#chips').innerHTML = r.libres.length
-      ? `<span>Recomendados${r.fuente === 'ia' ? ' por la IA' : ''}:</span>${r.recomendados.map((h) => chip(h, true)).join('')}
-         <span>Todos los libres:</span>${r.libres.map((h) => chip(h, false)).join('')}`
-      : '<span>No hay horarios libres ese día. Prueba con otra fecha.</span>';
-    $('#chips').querySelectorAll('[data-h]').forEach((b) => (b.onclick = () => { $('[name=hora]').value = b.dataset.h; }));
-  } catch (err) { avisar(err.message, 'error'); }
-}
+    // ---------- 7. IA: horarios libres recomendados ----------
+    async function verLibres() {
+      const f = Object.fromEntries(new FormData($('#form')));
+      try {
+        const r = await api('POST', 'ia/recomendar-horario', {
+          fecha: f.fecha, id_barbero: f.id_barbero, id_servicio: f.id_servicio, preferencia: f.preferencia,
+        });
+        if (r.aviso) avisar(r.aviso, 'error');
+        const chip = (h, rec) => `<button type="button" class="chip ${rec ? 'rec' : ''}" data-h="${h}">${h}</button>`;
+        $('#chips').innerHTML = r.libres.length
+          ? `<span>Recomendados${r.fuente === 'ia' ? ' por la IA' : ''}:</span>${r.recomendados.map((h) => chip(h, true)).join('')}
+             <span>Todos los libres:</span>${r.libres.map((h) => chip(h, false)).join('')}`
+          : '<span>No hay horarios libres ese día. Prueba con otra fecha.</span>';
+        $('#chips').querySelectorAll('[data-h]').forEach((b) => (b.onclick = () => { $('[name=hora]').value = b.dataset.h; }));
+      } catch (err) { avisar(err.message, 'error'); }
+    }
 
-// ---------- IA: asistente ----------
-function pintarAsistente() {
-  $('#vista').innerHTML = `
-    <section><h2>Asistente de la barbería</h2>
-      <div id="chat" aria-live="polite"><div class="msg">Hola, puedo ayudarte con servicios, precios, horarios y cómo reservar un turno.</div></div>
-      <form id="chatForm"><label>Tu mensaje<input name="mensaje" maxlength="500" autocomplete="off" placeholder="Ejemplo: ¿cuánto cuesta el corte?"></label>
-      <button class="btn" type="submit">Enviar</button></form></section>`;
-  $('#chatForm').onsubmit = async (ev) => {
-    ev.preventDefault();
-    const input = ev.target.mensaje; const texto = input.value.trim();
-    if (!texto) return avisar('Escribe un mensaje antes de enviar', 'error');
-    const chat = $('#chat');
-    chat.insertAdjacentHTML('beforeend', `<div class="msg yo">${esc(texto)}</div>`);
-    input.value = '';
-    try {
-      const r = await api('POST', 'ia/chat', { mensaje: texto });
-      chat.insertAdjacentHTML('beforeend', `<div class="msg">${esc(r.respuesta)}<small>${r.fuente === 'ia' ? 'Respuesta de la IA' : 'Respuesta local (sin clave de IA)'}</small></div>`);
-    } catch (err) { avisar(err.message, 'error'); }
-    chat.scrollTop = chat.scrollHeight;
-  };
-}
+    // ---------- 8. IA: asistente ----------
+    function pintarAsistente() {
+      $('#vista').innerHTML = `
+        <section><h2>Asistente de Barbería El Caballero</h2>
+          <div id="chat" aria-live="polite"><div class="msg">Hola, puedo ayudarte con servicios, precios, horarios y cómo reservar tu cita en El Caballero.</div></div>
+          <form id="chatForm"><label>Tu mensaje<input name="mensaje" maxlength="500" autocomplete="off" placeholder="Ejemplo: ¿cuánto cuesta el corte?"></label>
+          <button class="btn" type="submit">Enviar</button></form></section>`;
+      $('#chatForm').onsubmit = async (ev) => {
+        ev.preventDefault();
+        const input = ev.target.mensaje; const texto = input.value.trim();
+        if (!texto) return avisar('Escribe un mensaje antes de enviar', 'error');
+        const chat = $('#chat');
+        chat.insertAdjacentHTML('beforeend', `<div class="msg yo">${esc(texto)}</div>`);
+        input.value = '';
+        try {
+          const r = await api('POST', 'ia/chat', { mensaje: texto });
+          chat.insertAdjacentHTML('beforeend', `<div class="msg">${esc(r.respuesta)}<small>${r.fuente === 'ia' ? 'Respuesta de la IA' : 'Respuesta local (sin clave de IA)'}</small></div>`);
+        } catch (err) { avisar(err.message, 'error'); }
+        chat.scrollTop = chat.scrollHeight;
+      };
+    }
 
-// Al cargar la página comprobamos si ya existe sesión activa
-(async function iniciar() {
-  try {
-    const res = await api('GET', 'auth/me');
-    usuarioActual = res.usuario;
-  } catch {
-    usuarioActual = null;
-  }
-  mostrar();
-})();
-</script>
+    // ---------- 9. Inicialización ----------
+    window.addEventListener('DOMContentLoaded', updateOpeningStatus);
+    (async function iniciar() {
+      try {
+        const res = await api('GET', 'auth/me');
+        usuarioActual = res.usuario;
+      } catch {
+        usuarioActual = null;
+      }
+      const navCta = document.getElementById('navCtaBtn');
+      if (navCta) navCta.textContent = usuarioActual ? 'Mis Turnos' : 'Reservar Cita';
+    })();
+  </script>
 </body>
 </html>
