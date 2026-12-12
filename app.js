@@ -559,25 +559,18 @@ async function crearApp(modoDB) {
   }
 
   app.post('/api/ia/chat', requerirAuth, limiteChat, async (req, res) => {
-    const servicios = await db.all('SELECT nombre, duracion_min, precio FROM servicio');
-    const barberos = await db.all('SELECT nombre, especialidad FROM barbero');
-    const respuesta = await consultarIA([
-      {
-        role: 'system',
-        content: `Eres el asistente de una barbería. Horario: 09:00 a 19:00. Servicios (soles): ${JSON.stringify(servicios)}. Barberos: ${JSON.stringify(barberos)}. Responde breve y en español.`,
-      },
-      { role: 'user', content: mensaje },
-    ]);
     const mensaje = typeof req.body?.mensaje === 'string' ? req.body.mensaje.trim() : '';
     if (!mensaje) return res.status(400).json({ error: 'Escribe un mensaje' });
     if (mensaje.length > 500) return res.status(400).json({ error: 'El mensaje no puede superar los 500 caracteres' });
 
+
     try {
       const servicios = await db.all('SELECT nombre, duracion_min, precio FROM servicio');
+      const barberos = await db.all('SELECT nombre, especialidad FROM barbero');
       const respuesta = await consultarIA([
         {
           role: 'system',
-          content: `Eres el asistente de una barbería. Atendemos de 09:00 a 19:00. Servicios (precio en soles): ${JSON.stringify(servicios)}. Responde breve y en español. Si preguntan algo ajeno a la barbería, indica amablemente que solo puedes ayudar con la barbería.`,
+          content: `Eres el asistente de una barbería. Atendemos de 09:00 a 19:00. Servicios (precio en soles): ${JSON.stringify(servicios)}. Barberos: ${JSON.stringify(barberos)}. Responde breve y en español. Si preguntan algo ajeno a la barbería, indica amablemente que solo puedes ayudar con la barbería.`,
         },
         { role: 'user', content: mensaje },
       ]);
