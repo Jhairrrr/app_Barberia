@@ -119,6 +119,11 @@ async function crearSQLiteMemoria() {
  * Crea un pool de conexiones MySQL para trabajar con XAMPP / MariaDB.
  */
 async function crearMySQL() {
+  const host = process.env.DB_HOST || '127.0.0.1';
+  const port = Number(process.env.DB_PORT || 3306);
+  const user = process.env.DB_USER || 'root';
+  const password = process.env.DB_PASSWORD ?? '';
+  const database = process.env.DB_NAME || 'barberia';
   // Configuración SSL para Aiven (en local/XAMPP queda sin SSL)
   const ssl = process.env.DB_SSL_CA
     ? {
