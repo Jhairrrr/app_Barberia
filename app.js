@@ -596,4 +596,33 @@ async function crearApp(modoDB) {
   return app;
 }
 
-module.exports = { crearApp };
+// Adaptador para Vercel: inicializa la app una sola vez y exporta una función válida
+let appPromise;
+
+function obtenerApp() {
+  if (!appPromise) {
+    appPromise = crearApp().catch((err) => {
+      appPromise = undefined;
+      throw err;
+    });
+  }
+  return appPromise;
+}
+
+async function handler(req, res) {
+  try {
+    const app = await obtenerApp();
+    return app(req, res);
+  } catch (err) {
+    console.error('Error al inicializar la app:', err);
+    if (!res.headersSent) {
+      res.statusCode = 500;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({ error: 'Error al iniciar el servidor' }));
+    }
+  }
+}
+
+handler.crearApp = crearApp;
+
+module.exports = handler;
