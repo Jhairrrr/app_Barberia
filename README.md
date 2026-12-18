@@ -1,7 +1,7 @@
 # Barbería – Gestión de turnos
 
 Sistema web para la gestión de turnos de una barbería con **autenticación (registro, login y roles)**, **API REST**, **persistencia en MySQL (XAMPP)** y **módulo de IA**.
-
+Colaborador: RDavila
 ## Requisitos
 - **Node.js 22 o superior**
 - **XAMPP** (con el servicio **MySQL** encendido en el puerto `3306`)
