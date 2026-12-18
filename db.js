@@ -119,20 +119,24 @@ async function crearSQLiteMemoria() {
  * Crea un pool de conexiones MySQL para trabajar con XAMPP / MariaDB.
  */
 async function crearMySQL() {
-  const host = process.env.DB_HOST || '127.0.0.1';
-  const port = Number(process.env.DB_PORT || 3306);
-  const user = process.env.DB_USER || 'root';
-  const password = process.env.DB_PASSWORD ?? '';
-  const database = process.env.DB_NAME || 'barberia';
+  // Configuración SSL para Aiven (en local/XAMPP queda sin SSL)
+  const ssl = process.env.DB_SSL_CA
+    ? {
+        ca: process.env.DB_SSL_CA.replace(/\\n/g, '\n'),
+        rejectUnauthorized: true,
+      }
+    : undefined;
 
-  // Primero aseguramos que exista la base de datos en XAMPP
-  const initConn = await mysql.createConnection({ host, port, user, password });
-  try {
-    await initConn.query(
-      `CREATE DATABASE IF NOT EXISTS \`${database.replace(/`/g, '')}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
-    );
-  } finally {
-    await initConn.end();
+  // Solo aseguramos la base de datos en local (XAMPP); en Aiven ya existe defaultdb
+  if (!process.env.VERCEL && !ssl) {
+    const initConn = await mysql.createConnection({ host, port, user, password });
+    try {
+      await initConn.query(
+        `CREATE DATABASE IF NOT EXISTS \`${database.replace(/`/g, '')}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+      );
+    } finally {
+      await initConn.end();
+    }
   }
 
   const pool = mysql.createPool({
@@ -141,6 +145,7 @@ async function crearMySQL() {
     user,
     password,
     database,
+    ...(ssl ? { ssl } : {}),
     waitForConnections: true,
     connectionLimit: 10,
     decimalNumbers: true,
